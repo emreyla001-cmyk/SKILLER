@@ -1,0 +1,13 @@
+{
+  "sayfalar": [
+    {
+      "ad": "Satışlar",
+      "basliklar": ["Ürün", "Adet", "Birim Fiyat", "Toplam"],
+      "satirlar": [
+        ["A", 10, 50, "=B2*C2"],
+        ["B", 4, 80, "=B3*C3"],
+        ["Toplam", "=SUM(B2:B3)", "", "=SUM(D2:D3)"]
+      ]
+    }
+  ]
+}

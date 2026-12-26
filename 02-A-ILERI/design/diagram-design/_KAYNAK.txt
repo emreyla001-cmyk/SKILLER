@@ -1,0 +1,4 @@
+Kaynak: https://github.com/cathrynlavery/diagram-design
+Lisans: MIT (bkz. _UPSTREAM-LICENSE)
+Alindi: 2026-10-17 — yalnizca kendi sistemimiz icin (EMRE/ASISTAN).
+Degisiklik: yok (upstream haliyle alindi).

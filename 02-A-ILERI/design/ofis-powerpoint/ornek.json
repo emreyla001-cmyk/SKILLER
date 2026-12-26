@@ -1,0 +1,7 @@
+{
+  "slaytlar": [
+    {"tur": "kapak", "baslik": "Proje Sunumu", "altbaslik": "Kasım 2026"},
+    {"tur": "icerik", "baslik": "Amaç", "maddeler": ["Maliyeti düşürmek", "Süreci hızlandırmak", "Hataları azaltmak"], "notlar": "Burada kısaca hedefleri anlat."},
+    {"tur": "icerik", "baslik": "Sonuç", "metin": "Plan uygulanabilir ve bütçe dahilinde."}
+  ]
+}

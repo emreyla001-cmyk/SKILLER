@@ -1,0 +1,10 @@
+{
+  "name": "opengame-api",
+  "digest": "6df87ba0676eba8a281495cff3749713edd1103963a873f51304742a52cf2d92",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "0603c1fac703ca8411e9b970ad2fa39d7fb9e01a011dfdd013a373ef04ff4f8d"
+    }
+  ]
+}

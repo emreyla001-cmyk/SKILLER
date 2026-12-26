@@ -1,0 +1,10 @@
+{
+  "kaynak": "girdi.xlsx",
+  "islemler": [
+    {"islem": "temizle", "sayfa": "Satışlar", "bosluklari_kirp": true, "tekrarlari_sil": true, "bos_satirlari_sil": true},
+    {"islem": "hucre_yaz", "sayfa": "Satışlar", "hucre": "F1", "deger": "Not"},
+    {"islem": "bicimlendir", "sayfa": "Satışlar", "aralik": "A1:D1", "kalin": true, "dolgu": "FFF2CC"},
+    {"islem": "bicimlendir", "sayfa": "Satışlar", "aralik": "C2:D3", "sayi_bicimi": "#,##0.00"},
+    {"islem": "grafik_ekle", "sayfa": "Satışlar", "tur": "cubuk", "baslik": "Adet", "veri_araligi": "B1:B3", "etiket_araligi": "A2:A3", "konum": "H2"}
+  ]
+}

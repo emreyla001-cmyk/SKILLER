@@ -1,0 +1,11 @@
+{
+  "kaynak": "girdi.pptx",
+  "islemler": [
+    {"islem": "metin_degistir", "bul": "Kasım 2026", "yeni": "Aralık 2026"},
+    {"islem": "slayt_ekle", "baslik": "Riskler", "maddeler": ["Bütçe aşımı", "Takvim kayması"], "konum": 2},
+    {"islem": "not_yaz", "slayt": 2, "metin": "Riskleri kısaca anlat."},
+    {"islem": "gorsel_ekle", "slayt": 1, "dosya": "logo.png", "sol_cm": 1, "ust_cm": 1, "genislik_cm": 4},
+    {"islem": "slayt_tasi", "no": 4, "hedef": 3},
+    {"islem": "slayt_sil", "no": 3}
+  ]
+}

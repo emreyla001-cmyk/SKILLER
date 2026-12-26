@@ -1,0 +1,6 @@
+Kaynak: Herk Edit Kit (Nate Herk) - MIT
+Repo : herk-edit-kit / HyperFrames Student Kit
+Icindeki HyperFrames skill'leri: HeyGen, Inc. - Apache-2.0 (https://github.com/heygen-com/hyperframes)
+Alindi: 2026-10-17 (yerel tarama)
+NOT  : Render komutlari HyperFrames CLI'ye aittir; bu makinede o CLI YOK.
+       Tasarim/kurgu/kesme mantigi kullanilabilir; render ffmpeg/Remotion ile yapilir.

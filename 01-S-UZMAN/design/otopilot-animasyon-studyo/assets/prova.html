@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Stüdyo Prova — Kod ile Animasyon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;background:#F5EFE4;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="sahne" width="1920" height="1080"></canvas>
+<script>
+"use strict";
+const W = 1920, H = 1080, FPS = 30, DUR = 12;
+window.__duration = DUR;
+const cv = document.getElementById("sahne");
+const ctx = cv.getContext("2d");
+let T = 0;
+
+// --- tohumlu rastgelelik (Math.random yasak) ---
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function rngTo(seed){return mulberry32(Math.floor(seed));}
+
+// --- kağıt dokusu (bir kez kurulur) ---
+const doku = document.createElement("canvas"); doku.width = W; doku.height = H;
+{
+  const d = doku.getContext("2d");
+  d.fillStyle = "#F5EFE4"; d.fillRect(0, 0, W, H);
+  const r = rngTo(7);
+  for (let i = 0; i < 24000; i++) {
+    const x = r() * W, y = r() * H, v = r();
+    d.fillStyle = "rgba(122,102,72," + (0.015 + v * 0.035).toFixed(3) + ")";
+    d.fillRect(x, y, 1 + v * 2, 1 + v * 2);
+  }
+  d.strokeStyle = "rgba(140,120,90,0.05)"; d.lineWidth = 1;
+  for (let i = 0; i < 260; i++) {
+    d.beginPath();
+    let x = r() * W, y = r() * H;
+    d.moveTo(x, y);
+    for (let j = 0; j < 7; j++) { x += (r() - 0.5) * 70; y += (r() - 0.5) * 44; d.lineTo(x, y); }
+    d.stroke();
+  }
+  const vg = d.createRadialGradient(W/2, H/2, H*0.45, W/2, H/2, H*0.98);
+  vg.addColorStop(0, "rgba(90,70,45,0)");
+  vg.addColorStop(1, "rgba(90,70,45,0.16)");
+  d.fillStyle = vg; d.fillRect(0, 0, W, H);
+}
+
+const INK = "#201B14", SEP = "#8A6D4B", SARI = "#F2B705", KART = "#FDFBF5";
+const SERIF = '"Playfair Display", Georgia, "Times New Roman", serif';
+const SANS = 'Georgia, serif';
+
+function clamp(x, a, b){ return x < a ? a : (x > b ? b : x); }
+function easeOut(t){ return 1 - Math.pow(1 - t, 3); }
+function easeInOut(t){ return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+
+function elCizgi(x1, y1, x2, y2, renk, gen, seed, p){
+  p = p === undefined ? 1 : p;
+  const r = rngTo(seed);
+  ctx.strokeStyle = renk; ctx.lineWidth = gen; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  const N = 16;
+  for (let i = 1; i <= N; i++) {
+    const q = i / N * p;
+    ctx.lineTo(x1 + (x2 - x1) * q + (r() - 0.5) * 3 * gen,
+               y1 + (y2 - y1) * q + (r() - 0.5) * 3 * gen);
+  }
+  ctx.stroke();
+}
+
+function yazi(m, x, y, px, renk, align, font, alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+  ctx.fillStyle = renk;
+  ctx.font = px + "px " + (font || SERIF);
+  ctx.textAlign = align || "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(m, x, y);
+  ctx.restore();
+}
+
+function kamer(zoom, cx, cy){
+  ctx.setTransform(zoom, 0, 0, zoom, W/2 - cx * zoom, H/2 - cy * zoom);
+}
+
+function kart(x, y, w, h, r, alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.shadowColor = "rgba(90,70,45,0.20)";
+  ctx.shadowBlur = 26; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = KART;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = SEP; ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function pop(cx, cy, s, cizim){
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy);
+  cizim();
+  ctx.restore();
+}
+
+function blok(cx, cy, w, h, etiket, s, alpha){
+  pop(cx, cy, s, function(){
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = KART;
+    ctx.strokeStyle = INK; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - w/2 + 14, cy - h/2);
+    ctx.arcTo(cx + w/2, cy - h/2, cx + w/2, cy + h/2, 14);
+    ctx.arcTo(cx + w/2, cy + h/2, cx - w/2, cy + h/2, 14);
+    ctx.arcTo(cx - w/2, cy + h/2, cx - w/2, cy - h/2, 14);
+    ctx.arcTo(cx - w/2, cy - h/2, cx + w/2, cy - h/2, 14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.font = "38px " + SANS;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(etiket, cx, cy);
+    ctx.restore();
+  });
+}
+
+// ================= SAHNE 0: başlık (0–2.9) =================
+function s0(){
+  const z = T < 2.6 ? 1 : 1 + 1.4 * easeInOut(clamp((T - 2.6) / 0.3, 0, 1));
+  kamer(z, 960, 720);
+  // başlık yükselir
+  const ry = 40 * (1 - easeOut(clamp(T / 0.9, 0, 1)));
+  yazi("KOD İLE", 960, 420 + ry, "900 150px", INK, "center", SERIF, clamp(T / 0.7, 0, 1));
+  yazi("ANİMASYON", 960, 600 + ry, "900 150px", INK, "center", SERIF, clamp(T / 0.7, 0, 1));
+  // sarı alt çizgi 1.2–2.4 arasında çizilir
+  if (T > 1.2) elCizgi(700, 720, 1220, 720, SARI, 10, 11, clamp((T - 1.2) / 1.2, 0, 1));
+  // alt yazı
+  if (T > 1.9) yazi("her kare bir fonksiyon: draw(t)", 960, 800, "48px", SEP, "center", SANS, clamp((T - 1.9) / 0.5, 0, 1));
+}
+
+// ================= SAHNE 1: stüdyo kartı (2.9–6.0) =================
+function s1Icerik(genelAlpha){
+  const z = T < 3.6 ? 2.4 - 1.4 * easeInOut(clamp((T - 2.9) / 0.7, 0, 1)) : 1;
+  kamer(z, 960, 720);
+  const a = clamp((T - 3.2) / 0.7, 0, 1) * genelAlpha;
+  kart(335, 210, 1250, 660, 28, a);
+  // sarı çizgi: orta bölüm hep var, uçlar 3.0'dan sonra uzar
+  ctx.save();
+  ctx.globalAlpha = genelAlpha;
+  elCizgi(700, 720, 1220, 720, SARI, 10, 11, 1);
+  if (T > 3.0) {
+    const q = clamp((T - 3.0) / 1.6, 0, 1);
+    elCizgi(700, 720, 400, 720, SARI, 10, 12, q);
+    elCizgi(1220, 720, 1520, 720, SARI, 10, 13, q);
+  }
+  ctx.restore();
+  yazi("STÜDYO HAZIR", 960, 330, "900 84px", INK, "center", SERIF, a * clamp((T - 4.0) / 0.6, 0, 1));
+  yazi("motor: Playwright + FFmpeg — tamamen yerel", 960, 395, "36px", SEP, "center", SANS, a * clamp((T - 4.3) / 0.6, 0, 1));
+  const bloklar = [["SENARYO", 480, 4.8], ["SAHNE", 760, 5.05], ["RENDER", 1040, 5.3], ["SES", 1340, 5.55]];
+  for (const b of bloklar) {
+    const s = 0.6 + 0.4 * easeOut(clamp((T - b[2]) / 0.35, 0, 1));
+    const ba = a * genelAlpha * clamp((T - b[2]) / 0.35, 0, 1);
+    if (T > b[2]) blok(b[1], 720, 190, 120, b[0], s, ba);
+  }
+}
+function s1(){ s1Icerik(1); }
+
+// ================= SAHNE 2: maskot yeri (6.0–9.2) =================
+function maskotKafa(p){
+  // hafif titrek kafa çemberi
+  const r = rngTo(21);
+  ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = "round";
+  ctx.beginPath();
+  const N = 48;
+  for (let i = 0; i <= N; i++) {
+    const a0 = -Math.PI / 2 + 2 * Math.PI * p * i / N;
+    const rr = 210 + (r() - 0.5) * 5;
+    const x = 960 + Math.cos(a0) * rr, y = 470 + Math.sin(a0) * rr;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+function s2(){
+  kamer(1, 960, 540);
+  s1Icerik(1 - clamp((T - 6.0) / 0.5, 0, 1));  // kart soldurulur
+  if (T > 6.2) maskotKafa(clamp((T - 6.2) / 0.8, 0, 1));
+  // gözler + kırpma
+  if (T > 7.0) {
+    const k = (T >= 7.7 && T < 7.76) || (T >= 8.0 && T < 8.06) ? 0.12 : 1;
+    ctx.fillStyle = INK;
+    for (const ex of [900, 1020]) {
+      ctx.save();
+      ctx.translate(ex, 430); ctx.scale(1, k);
+      ctx.beginPath(); ctx.arc(0, 0, 26, 0, 2 * Math.PI); ctx.fill();
+      ctx.restore();
+    }
+  }
+  // gözlük
+  if (T > 7.2) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.strokeRect(855, 395, 90, 70);
+    ctx.strokeRect(975, 395, 90, 70);
+    elCizgi(945, 430, 975, 430, INK, 5, 31, clamp((T - 7.2) / 0.3, 0, 1));
+  }
+  // ağız
+  if (T > 7.5) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath();
+    const ap = clamp((T - 7.5) / 0.25, 0, 1);
+    ctx.arc(960, 495, 42, 0.15 * Math.PI, (0.15 + 0.7 * ap) * Math.PI);
+    ctx.stroke();
+  }
+  // anten + sarı top
+  if (T > 7.8) elCizgi(960, 260, 960, 195, INK, 7, 41, clamp((T - 7.8) / 0.25, 0, 1));
+  if (T > 7.9) {
+    const s = 0.6 + 0.4 * easeOut(clamp((T - 7.9) / 0.3, 0, 1));
+    pop(960, 195, s, function(){
+      ctx.fillStyle = SARI;
+      ctx.beginPath(); ctx.arc(960, 195, 24, 0, 2 * Math.PI); ctx.fill();
+    });
+  }
+  if (T > 7.6) yazi("MASKOT YERİ — ComfyUI + SDXL-Turbo ile üretilecek", 960, 830, "44px", SEP, "center", SANS, clamp((T - 7.6) / 0.6, 0, 1));
+}
+
+// ================= GEÇİŞ: sarı top büyür, ekranı kaplar (9.2–10.0) =================
+function gecis(){
+  const z = 1 + 5 * easeInOut(clamp((T - 9.2) / 0.6, 0, 1));
+  kamer(z, 960, 195);
+  const r = 24 + 166 * easeOut(clamp((T - 9.4) / 0.6, 0, 1));
+  ctx.fillStyle = SARI;
+  ctx.beginPath(); ctx.arc(960, 195, r, 0, 2 * Math.PI); ctx.fill();
+}
+
+// ================= SAHNE 3: kapanış (10.0–12.0) =================
+function s3(){
+  kamer(1, 960, 540);
+  ctx.fillStyle = SARI;
+  ctx.beginPath(); ctx.arc(960, 540, 1160, 0, 2 * Math.PI); ctx.fill();
+  const s = 0.9 + 0.1 * easeOut(clamp((T - 10.2) / 0.6, 0, 1));
+  pop(960, 420, s, function(){
+    yazi("60 SN PİLOT SIRADA", 960, 430, "900 120px", INK, "center", SERIF, clamp((T - 10.2) / 0.5, 0, 1));
+  });
+  yazi("ses kaydını ver → kare kare render", 960, 560, "48px", "#5A4632", "center", SANS, clamp((T - 10.9) / 0.5, 0, 1));
+  if (T > 11.0) {
+    const p = clamp((T - 11.0) / 0.8, 0, 1);
+    elCizgi(690, 650, 1230, 650, INK, 7, 51, p);
+    if (p > 0.85) {
+      const ah = clamp((p - 0.85) / 0.15, 0, 1);
+      elCizgi(1230, 650, 1180, 615, INK, 7, 52, ah);
+      elCizgi(1230, 650, 1180, 685, INK, 7, 53, ah);
+    }
+  }
+  yazi("ANIMASYON-STUDYO · yerel hat", 960, 990, "34px", "#5A4632", "center", SANS, clamp((T - 11.5) / 0.4, 0, 1));
+}
+
+function draw(){
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(doku, 0, 0);
+  if (T < 2.9) s0();
+  else if (T < 6.0) s1();
+  else if (T < 9.2) s2();
+  else if (T < 10.0) gecis();
+  else s3();
+}
+
+window.__setTime = function(t){ T = t; draw(); };
+
+// URL'de ?t= varsa o anı çiz ve dur (tek kare kontrolü)
+const q = new URLSearchParams(location.search);
+const t0 = q.get("t");
+window.__setTime(t0 !== null ? parseFloat(t0) : 0);
+</script>
+</body>
+</html>

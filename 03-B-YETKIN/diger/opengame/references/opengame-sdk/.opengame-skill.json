@@ -1,0 +1,30 @@
+{
+  "name": "opengame-sdk",
+  "digest": "6fb15262f5390740179f481aabfbd283437d9b40b509c5321939e22a80c16058",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "4ab378390c121d1e4ca332f8e9f94f40a7d35d7f94dc93cf361a6f5ddd3caddc"
+    },
+    {
+      "path": "references/engines.md",
+      "sha256": "02c762de5c61823dce798a607bb272bb16898104b3fc55708e6bdea9eccbabee"
+    },
+    {
+      "path": "references/frame.md",
+      "sha256": "292c1e4bb93acd397611162bd573ade3767d737cefa0e23fc5144b2f0a47a832"
+    },
+    {
+      "path": "references/identity.md",
+      "sha256": "8beb0e86134f7107657c8e475112db0dcbf99783ddffdbbd6597d715a36a632d"
+    },
+    {
+      "path": "references/leaderboards.md",
+      "sha256": "4439937932acd12fe0e8009fc6616621b0466e4292398005fe675c9a39b4f327"
+    },
+    {
+      "path": "references/radio.md",
+      "sha256": "ff8a2db8fe57b0ba0ba0c804419e5c13d7ebee187e268f26fa148c82fad00cd7"
+    }
+  ]
+}

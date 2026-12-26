@@ -1,0 +1,525 @@
+{
+ "merges": 49,
+ "before_findings": {
+  "F1": 145,
+  "F2": 848,
+  "F3": 125,
+  "F4": 188,
+  "F5": 1
+ },
+ "after_findings": {
+  "F1": 147,
+  "F2": 838,
+  "F3": 124,
+  "F4": 185,
+  "F5": 1
+ },
+ "active_skills": 1564,
+ "pairs": [
+  {
+   "host": "tailwind-design-system",
+   "host_rank": "A",
+   "donor": "design-system-patterns",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 50,
+   "aux_files": 4,
+   "host_path": "02-A-ILERI/design/tailwind-design-system",
+   "archive_path": "05-BIRLESTIRILEN/design-system-patterns"
+  },
+  {
+   "host": "dotnet-backend-patterns",
+   "host_rank": "A",
+   "donor": "dotnet-patterns",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/dotnet-backend-patterns",
+   "archive_path": "05-BIRLESTIRILEN/dotnet-patterns"
+  },
+  {
+   "host": "offensive-network-attacks",
+   "host_rank": "A",
+   "donor": "network-protocol-attacks",
+   "donor_rank": "B",
+   "domain": "ai",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/ai/offensive-network-attacks",
+   "archive_path": "05-BIRLESTIRILEN/network-protocol-attacks"
+  },
+  {
+   "host": "local-agents-cli",
+   "host_rank": "A",
+   "donor": "kor-local-agents-integration",
+   "donor_rank": "B",
+   "domain": "ai",
+   "unique_lines": 27,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/ai/local-agents-cli",
+   "archive_path": "05-BIRLESTIRILEN/kor-local-agents-integration"
+  },
+  {
+   "host": "llm-wiki-brain",
+   "host_rank": "A",
+   "donor": "llm-wiki",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/llm-wiki-brain",
+   "archive_path": "05-BIRLESTIRILEN/llm-wiki"
+  },
+  {
+   "host": "understand",
+   "host_rank": "A",
+   "donor": "understand-chat",
+   "donor_rank": "C",
+   "domain": "diger",
+   "unique_lines": 48,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/diger/understand",
+   "archive_path": "05-BIRLESTIRILEN/understand-chat"
+  },
+  {
+   "host": "omh-accessibility-audit",
+   "host_rank": "A",
+   "donor": "accessibility",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/omh-accessibility-audit",
+   "archive_path": "05-BIRLESTIRILEN/accessibility"
+  },
+  {
+   "host": "gptpro-handoff",
+   "host_rank": "A",
+   "donor": "gptpro",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 50,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/design/gptpro-handoff",
+   "archive_path": "05-BIRLESTIRILEN/gptpro"
+  },
+  {
+   "host": "tiktok-psychology-video-masterclass",
+   "host_rank": "A",
+   "donor": "gelir-tiktok-psychology-uretimi",
+   "donor_rank": "C",
+   "domain": "design",
+   "unique_lines": 10,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/tiktok-psychology-video-masterclass",
+   "archive_path": "05-BIRLESTIRILEN/gelir-tiktok-psychology-uretimi"
+  },
+  {
+   "host": "javascript-testing-patterns",
+   "host_rank": "A",
+   "donor": "react-testing",
+   "donor_rank": "B",
+   "domain": "frontend",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/frontend/javascript-testing-patterns",
+   "archive_path": "05-BIRLESTIRILEN/react-testing"
+  },
+  {
+   "host": "signed-audit-trails-recipe",
+   "host_rank": "A",
+   "donor": "protect-mcp-setup",
+   "donor_rank": "B",
+   "domain": "ai",
+   "unique_lines": 50,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/ai/signed-audit-trails-recipe",
+   "archive_path": "05-BIRLESTIRILEN/protect-mcp-setup"
+  },
+  {
+   "host": "build-design-system",
+   "host_rank": "A",
+   "donor": "design-system",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 45,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/build-design-system",
+   "archive_path": "05-BIRLESTIRILEN/design-system"
+  },
+  {
+   "host": "ascii-video",
+   "host_rank": "S",
+   "donor": "ascii-art",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "01-S-UZMAN/design/ascii-video",
+   "archive_path": "05-BIRLESTIRILEN/ascii-art"
+  },
+  {
+   "host": "omh-apple-design",
+   "host_rank": "A",
+   "donor": "apple-design",
+   "donor_rank": "C",
+   "domain": "design",
+   "unique_lines": 10,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/omh-apple-design",
+   "archive_path": "05-BIRLESTIRILEN/apple-design"
+  },
+  {
+   "host": "peft",
+   "host_rank": "A",
+   "donor": "axolotl",
+   "donor_rank": "B",
+   "domain": "ai",
+   "unique_lines": 50,
+   "aux_files": 4,
+   "host_path": "02-A-ILERI/ai/peft",
+   "archive_path": "05-BIRLESTIRILEN/axolotl"
+  },
+  {
+   "host": "omh-external-connector-readiness",
+   "host_rank": "A",
+   "donor": "omh-toolbelt-readiness",
+   "donor_rank": "B",
+   "domain": "backend",
+   "unique_lines": 17,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/backend/omh-external-connector-readiness",
+   "archive_path": "05-BIRLESTIRILEN/omh-toolbelt-readiness"
+  },
+  {
+   "host": "omh-external-connector-readiness",
+   "host_rank": "A",
+   "donor": "omh-executor-runtime-readiness",
+   "donor_rank": "B",
+   "domain": "backend",
+   "unique_lines": 27,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/backend/omh-external-connector-readiness",
+   "archive_path": "05-BIRLESTIRILEN/omh-executor-runtime-readiness"
+  },
+  {
+   "host": "omh-routing",
+   "host_rank": "A",
+   "donor": "omh-meta-router",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 37,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/design/omh-routing",
+   "archive_path": "05-BIRLESTIRILEN/omh-meta-router"
+  },
+  {
+   "host": "omh-design-quality-gate",
+   "host_rank": "A",
+   "donor": "omh-verification-gate",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 32,
+   "aux_files": 5,
+   "host_path": "02-A-ILERI/design/omh-design-quality-gate",
+   "archive_path": "05-BIRLESTIRILEN/omh-verification-gate"
+  },
+  {
+   "host": "omh-failure-signal-audit",
+   "host_rank": "A",
+   "donor": "omh-build-failure-triage",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 30,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/design/omh-failure-signal-audit",
+   "archive_path": "05-BIRLESTIRILEN/omh-build-failure-triage"
+  },
+  {
+   "host": "offensive-active-directory",
+   "host_rank": "A",
+   "donor": "active-directory-certificate-services",
+   "donor_rank": "B",
+   "domain": "ai",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/ai/offensive-active-directory",
+   "archive_path": "05-BIRLESTIRILEN/active-directory-certificate-services"
+  },
+  {
+   "host": "accelerate",
+   "host_rank": "A",
+   "donor": "pytorch-fsdp",
+   "donor_rank": "B",
+   "domain": "ai",
+   "unique_lines": 42,
+   "aux_files": 3,
+   "host_path": "02-A-ILERI/ai/accelerate",
+   "archive_path": "05-BIRLESTIRILEN/pytorch-fsdp"
+  },
+  {
+   "host": "dotnet-backend-patterns",
+   "host_rank": "A",
+   "donor": "backend-patterns",
+   "donor_rank": "B",
+   "domain": "design",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/dotnet-backend-patterns",
+   "archive_path": "05-BIRLESTIRILEN/backend-patterns"
+  },
+  {
+   "host": "database-migrations",
+   "donor": "database-migration",
+   "unique_lines": 50,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/backend/database-migrations",
+   "archive_path": "05-BIRLESTIRILEN/database-migration",
+   "reason": "ayni goc/islem konusu, refsiz hosta referans kazandirir"
+  },
+  {
+   "host": "mobile-ios-design",
+   "donor": "mobile-android-design",
+   "unique_lines": 50,
+   "aux_files": 4,
+   "host_path": "02-A-ILERI/design/mobile-ios-design",
+   "archive_path": "05-BIRLESTIRILEN/mobile-android-design",
+   "reason": "mobil tasarim ailesi (iOS + Android)"
+  },
+  {
+   "host": "mobile-ios-design",
+   "donor": "react-native-design",
+   "unique_lines": 50,
+   "aux_files": 4,
+   "host_path": "02-A-ILERI/design/mobile-ios-design",
+   "archive_path": "05-BIRLESTIRILEN/react-native-design",
+   "reason": "mobil tasarim ailesi (RN)"
+  },
+  {
+   "host": "dcf-model",
+   "donor": "merger-model",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/dcf-model",
+   "archive_path": "05-BIRLESTIRILEN/merger-model",
+   "reason": "Excel degerleme modelleme ailesi"
+  },
+  {
+   "host": "dcf-model",
+   "donor": "comps-analysis",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/dcf-model",
+   "archive_path": "05-BIRLESTIRILEN/comps-analysis",
+   "reason": "Excel degerleme modelleme ailesi"
+  },
+  {
+   "host": "dcf-model",
+   "donor": "lbo-model",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/dcf-model",
+   "archive_path": "05-BIRLESTIRILEN/lbo-model",
+   "reason": "Excel degerleme modelleme ailesi"
+  },
+  {
+   "host": "excel-author",
+   "donor": "pptx-author",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/design/excel-author",
+   "archive_path": "05-BIRLESTIRILEN/pptx-author",
+   "reason": "headless ofis belge uretimi ailesi"
+  },
+  {
+   "host": "async-python-patterns",
+   "donor": "rust-async-patterns",
+   "unique_lines": 50,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/design/async-python-patterns",
+   "archive_path": "05-BIRLESTIRILEN/rust-async-patterns",
+   "reason": "async concurrency pattern ailesi"
+  },
+  {
+   "host": "omh-external-connector-readiness",
+   "donor": "omh-prompt-import-readiness",
+   "unique_lines": 17,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/backend/omh-external-connector-readiness",
+   "archive_path": "05-BIRLESTIRILEN/omh-prompt-import-readiness",
+   "reason": "OMH readiness ailesi"
+  },
+  {
+   "host": "omh-code-review",
+   "donor": "omh-security-safety-review",
+   "unique_lines": 32,
+   "aux_files": 2,
+   "host_path": "02-A-ILERI/ai/omh-code-review",
+   "archive_path": "05-BIRLESTIRILEN/omh-security-safety-review",
+   "reason": "OMH review/kapı ailesi"
+  },
+  {
+   "host": "omh-code-review",
+   "donor": "omh-jev-done-check",
+   "unique_lines": 12,
+   "aux_files": 2,
+   "host_path": "02-A-ILERI/ai/omh-code-review",
+   "archive_path": "05-BIRLESTIRILEN/omh-jev-done-check",
+   "reason": "OMH review/kapı ailesi"
+  },
+  {
+   "host": "omh-code-review",
+   "donor": "omh-agent-ops-review",
+   "unique_lines": 29,
+   "aux_files": 2,
+   "host_path": "02-A-ILERI/ai/omh-code-review",
+   "archive_path": "05-BIRLESTIRILEN/omh-agent-ops-review",
+   "reason": "OMH review/kapı ailesi"
+  },
+  {
+   "host": "omh-code-review",
+   "donor": "omh-context-budget-review",
+   "unique_lines": 29,
+   "aux_files": 3,
+   "host_path": "02-A-ILERI/ai/omh-code-review",
+   "archive_path": "05-BIRLESTIRILEN/omh-context-budget-review",
+   "reason": "OMH review/kapı ailesi"
+  },
+  {
+   "host": "omh-materials-package",
+   "donor": "omh-report-package",
+   "unique_lines": 26,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/design/omh-materials-package",
+   "archive_path": "05-BIRLESTIRILEN/omh-report-package",
+   "reason": "OMH teslim materyali ailesi"
+  },
+  {
+   "host": "omh-visual-qa",
+   "donor": "omh-image-cards",
+   "unique_lines": 41,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/design/omh-visual-qa",
+   "archive_path": "05-BIRLESTIRILEN/omh-image-cards",
+   "reason": "OMH gorsel QA ailesi"
+  },
+  {
+   "host": "omh-apple-design",
+   "donor": "omh-design-orchestration",
+   "unique_lines": 23,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/design/omh-apple-design",
+   "archive_path": "05-BIRLESTIRILEN/omh-design-orchestration",
+   "reason": "OMH tasarim orkestrasyon ailesi"
+  },
+  {
+   "host": "omh-data-analysis",
+   "donor": "omh-data-share-review",
+   "unique_lines": 30,
+   "aux_files": 2,
+   "host_path": "02-A-ILERI/ai/omh-data-analysis",
+   "archive_path": "05-BIRLESTIRILEN/omh-data-share-review",
+   "reason": "OMH veri analizi ailesi"
+  },
+  {
+   "host": "omh-github-event-ops",
+   "donor": "omh-jev-failure-triage",
+   "unique_lines": 14,
+   "aux_files": 2,
+   "host_path": "02-A-ILERI/frontend/omh-github-event-ops",
+   "archive_path": "05-BIRLESTIRILEN/omh-jev-failure-triage",
+   "reason": "OMH github/event operasyon ailesi"
+  },
+  {
+   "host": "omh-github-event-ops",
+   "donor": "omh-feedback-triage",
+   "unique_lines": 27,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/frontend/omh-github-event-ops",
+   "archive_path": "05-BIRLESTIRILEN/omh-feedback-triage",
+   "reason": "OMH github/event operasyon ailesi"
+  },
+  {
+   "host": "omh-github-event-ops",
+   "donor": "omh-support-operations",
+   "unique_lines": 24,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/frontend/omh-github-event-ops",
+   "archive_path": "05-BIRLESTIRILEN/omh-support-operations",
+   "reason": "OMH github/event operasyon ailesi"
+  },
+  {
+   "host": "dotnet-backend-patterns",
+   "donor": "nodejs-backend-patterns",
+   "unique_lines": 28,
+   "aux_files": 2,
+   "host_path": "02-A-ILERI/design/dotnet-backend-patterns",
+   "archive_path": "05-BIRLESTIRILEN/nodejs-backend-patterns",
+   "reason": "backend pattern ailesi"
+  },
+  {
+   "host": "k8s-security-policies",
+   "donor": "k8s-manifest-generator",
+   "unique_lines": 46,
+   "aux_files": 6,
+   "host_path": "02-A-ILERI/product/k8s-security-policies",
+   "archive_path": "05-BIRLESTIRILEN/k8s-manifest-generator",
+   "reason": "Kubernetes uretim ailesi"
+  },
+  {
+   "host": "offensive-ssrf",
+   "donor": "offensive-open-redirect",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/frontend/offensive-ssrf",
+   "archive_path": "05-BIRLESTIRILEN/offensive-open-redirect",
+   "reason": "web zafiyet testi ailesi"
+  },
+  {
+   "host": "xss-cross-site-scripting",
+   "donor": "csrf-cross-site-request-forgery",
+   "unique_lines": 50,
+   "aux_files": 0,
+   "host_path": "02-A-ILERI/frontend/xss-cross-site-scripting",
+   "archive_path": "05-BIRLESTIRILEN/csrf-cross-site-request-forgery",
+   "reason": "web zafiyet testi ailesi"
+  },
+  {
+   "host": "youtube-content",
+   "donor": "rss-feeds",
+   "unique_lines": 50,
+   "aux_files": 1,
+   "host_path": "02-A-ILERI/diger/youtube-content",
+   "archive_path": "05-BIRLESTIRILEN/rss-feeds",
+   "reason": "icerik toplama/ozetleme ailesi"
+  },
+  {
+   "host": "subagent-driven-development",
+   "donor": "context-driven-development",
+   "unique_lines": 22,
+   "aux_files": 2,
+   "host_path": "02-A-ILERI/ai/subagent-driven-development",
+   "archive_path": "05-BIRLESTIRILEN/context-driven-development",
+   "reason": "alt-ajan/context gelistirme ailesi"
+  }
+ ],
+ "controlled_before": {
+  "F1": 143,
+  "F2": 848,
+  "F3": 140,
+  "F4": 188,
+  "F5": 1,
+  "avg_files": 7.28,
+  "total_bytes": 149195118
+ },
+ "controlled_after": {
+  "F1": 142,
+  "F2": 832,
+  "F3": 138,
+  "F4": 184,
+  "F5": 1,
+  "avg_files": 7.39,
+  "total_bytes": 137288416
+ }
+}

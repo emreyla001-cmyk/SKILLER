@@ -1,0 +1,135 @@
+# Test files
+test/
+*.test.js
+*.test.txt
+
+# Backup files
+*.backup
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+.bv/
+
+# Beads ephemeral files
+.beads/last-touched
+.beads/.bv.lock
+.beads/.local_version
+.beads/.write.lock
+.beads/.sync.lock
+.beads/.br-*-write-*.lock
+.beads/daemon.lock
+.beads/daemon.log
+.beads/daemon-*.log
+.beads/daemon-*.log.gz
+.beads/*.db
+.beads/*.db-*
+.beads/*.sqlite
+.beads/*.sqlite-*
+.beads/*.sqlite3
+.beads/*.sqlite3-*
+.beads/*.migrated
+
+# Python environments
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Rust build artifacts
+**/target/
+**/*.rs.bk
+Cargo.lock
+
+# Test artifacts
+test-suite/artifacts/
+rule-quality-variants/
+
+# Compiled test artifacts
+a.out
+
+# Bead dump exports (dated ephemeral reports)
+*_bead_dump_*.txt
+
+# Beads history snapshots
+.beads/.br_history/
+
+# Profiling data
+perf.data
+perf.data.*
+
+# Local scratch DBs
+storage.sqlite3
+storage.sqlite3-*
+*.sqlite3.bak
+
+# Prompt dump files (agent-generated diagnostic exports)
+prompt_dump*.md
+modules/prompt_dump*.md
+
+# Agent-generated planning/reasoning scratch artifacts
+modes-of-reasoning-*.md
+reasoning-mode-*.md
+*_modes_of_reasoning*.md
+MOR_*.md
+artifact-*.json
+artifacts/*.json
+
+# Tool caches
+.ruff_cache/
+
+# macOS resource fork files
+._*
+
+# bv graph output
+--graph-format.svg
+
+# ACFS ephemeral patterns (auto-generated agent artifacts)
+core
+core.*
+cline.mcp.json
+codex.mcp.json
+cursor.mcp.json
+gemini.mcp.json
+opencode.json
+windsurf.mcp.json
+*.mcp.json.*.bak
+.opencode.json.*.bak
+.windsurf.mcp.json.*.bak
+.agent-mail-project-id
+.agent-mail.yaml
+*.sqlite3.corrupt*
+storage.sqlite3.corrupt-*
+storage.sqlite3-shm.corrupt-*
+storage.sqlite3-wal.corrupt-*
+.beads/*.corrupt*
+.beads/*.pre_repair_*
+.beads/*.repair_candidate_*
+.beads/*.bak-corrupt
+tmp-rel-*
+
+# === agent ephemeral residue 2026-09-15 ===
+# Root-level UBS scan dumps (not fixtures; regenerate with `ubs`).
+/findings.jsonl
+/report.html
+/report.json
+/summary.json
+/ubs_trace.log
+rustc-ice-*.txt
+/.gate_*.sh
+/.verify_*.sh
+# RCH Go module cache mirrored into the workspace
+.rch-go/

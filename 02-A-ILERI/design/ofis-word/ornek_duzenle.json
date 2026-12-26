@@ -1,0 +1,10 @@
+{
+  "kaynak": "girdi.docx",
+  "islemler": [
+    {"islem": "bul_degistir", "bul": "arttı", "yeni": "belirgin şekilde arttı"},
+    {"islem": "bul_degistir", "bul": "düştü", "yeni": "azaldı", "izle": true, "yazar": "Ahmet"},
+    {"islem": "paragraf_ekle", "metin": "Bu paragraf sonradan eklendi.", "sonra": "Özet"},
+    {"islem": "yorum_ekle", "metin_icinde": "Yeni müşteri", "yorum": "Bu rakamı kaynakla doğrula.", "yazar": "Ahmet"},
+    {"islem": "gorsel_ekle", "dosya": "logo.png", "genislik_cm": 6}
+  ]
+}

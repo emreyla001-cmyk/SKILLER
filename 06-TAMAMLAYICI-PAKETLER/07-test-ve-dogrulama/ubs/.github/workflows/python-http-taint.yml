@@ -1,0 +1,62 @@
+name: Python HTTP Destination Taint
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - modules/helpers/ubs_core/analyzers/taint_py.py
+      - test-suite/quality/test_taint_python_http.py
+      - .github/workflows/python-http-taint.yml
+  pull_request:
+    paths:
+      - modules/helpers/ubs_core/analyzers/taint_py.py
+      - test-suite/quality/test_taint_python_http.py
+      - .github/workflows/python-http-taint.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      UBS_NO_AUTO_UPDATE: '1'
+      UBS_HTTP_E2E: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install scanner dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq ripgrep rsync shellcheck
+          npm install --global @ast-grep/cli
+      # py.taint.ssrf landed in-tree; this job now regresses the landed code.
+      - name: Run Python dataflow regressions and real JSON/SARIF scans
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s test-suite/quality -p 'test_taint_python*.py' -v 2>&1 | tee "$RUNNER_TEMP/http-dataflow.log"
+          python3 -m unittest discover -s test-suite/quality -p test_ubs_core.py -v 2>&1 | tee "$RUNNER_TEMP/http-core.log"
+      - name: Verify integrity and scan the runtime helper
+        run: |
+          shellcheck -S warning ubs
+          for script in ubs modules/lib/ubs-common.sh modules/ubs-*.sh scripts/new-module.sh; do
+            bash -n "$script"
+          done
+          ./scripts/verify_checksums.sh
+          ./scripts/verify_sha256sums.sh
+          ./ubs --ci --no-auto-update modules/helpers/ubs_core/analyzers/taint_py.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-http-taint-validation
+          path: |
+            ${{ runner.temp }}/http-*
+            test-suite/artifacts/python-http-taint/
+          retention-days: 5

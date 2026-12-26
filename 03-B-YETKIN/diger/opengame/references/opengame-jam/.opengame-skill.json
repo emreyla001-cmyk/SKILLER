@@ -1,0 +1,10 @@
+{
+  "name": "opengame-jam",
+  "digest": "28b717774d7b6fec773e5c71ec50937b0d3ec55f6cd324afe3a58b3c4a952b06",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "7a1e592fac410e57b32e86f4c84a75b81119b137d4d1df2dc2131cdf0bdcc13e"
+    }
+  ]
+}

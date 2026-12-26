@@ -1,0 +1,10 @@
+{
+  "baslik": "Aylık Rapor",
+  "bolumler": [
+    {"tur": "baslik", "metin": "Özet", "seviye": 1},
+    {"tur": "paragraf", "metin": "Bu ay satışlar geçen aya göre arttı."},
+    {"tur": "liste", "ogeler": ["Yeni müşteri sayısı arttı", "İade oranı düştü"], "numarali": false},
+    {"tur": "baslik", "metin": "Rakamlar", "seviye": 2},
+    {"tur": "tablo", "basliklar": ["Ürün", "Adet", "Gelir"], "satirlar": [["A", 10, 500], ["B", 4, 320]]}
+  ]
+}

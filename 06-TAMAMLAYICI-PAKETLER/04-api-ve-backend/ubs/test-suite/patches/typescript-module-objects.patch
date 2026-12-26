@@ -1,0 +1,339 @@
+diff --git a/modules/helpers/ubs_core/js_modules.py b/modules/helpers/ubs_core/js_modules.py
+--- a/modules/helpers/ubs_core/js_modules.py
++++ b/modules/helpers/ubs_core/js_modules.py
+@@ -214,8 +214,9 @@
+             if not unsupported:
+                 start, begin, end = export_assignments[0]
+                 members = [(None, '@cjs.value', begin, end)]
+-                if code[begin:begin + 1] == '{' and pairs.get(begin) == end - 1:
+-                    members = self.commonjs_object_members(code, begin, end)
++                bounds = self.commonjs_object_bounds(code, pairs, begin, end)
++                if bounds is not None:
++                    members = self.commonjs_object_members(code, *bounds)
+                     self.commonjs = 'unknown' if members is None else 'object'
+                 if members is not None:
+                     self.commonjs_deferred = True
+@@ -226,20 +227,74 @@
+                     self.commonjs_exports.append((start, begin, end, members))
+         self.code = ''.join(out)
+ 
++    @staticmethod
++    def commonjs_object_bounds(code, pairs, begin, end):
++        """Peel only complete parentheses, not commas/calls/other expressions."""
++        while True:
++            while begin < end and code[begin].isspace():
++                begin += 1
++            while end > begin and code[end - 1].isspace():
++                end -= 1
++            if code[begin:begin + 1] != '(' or pairs.get(begin) != end - 1:
++                break
++            begin, end = begin + 1, end - 1
++        if code[begin:begin + 1] == '{' and pairs.get(begin) == end - 1:
++            return begin, end
++        return None
++
++    @staticmethod
++    def commonjs_member_name(raw, shorthand):
++        """Normalize proven data keys without evaluating computed expressions."""
++        raw = raw.strip()
++        if re.fullmatch(_IDENTIFIER, raw):
++            return raw
++        if shorthand:
++            return None  # Quoted and computed names require a value.
++        if raw.startswith('[') and raw.endswith(']'):
++            raw = raw[1:-1].strip()
++            if re.fullmatch(_IDENTIFIER, raw):
++                return None  # [name] reads a variable; it is not the key 'name'.
++        match = re.fullmatch(r"'([^'\\\r\n]*)'|\"([^\"\\\r\n]*)\"", raw)
++        if match is not None:
++            return match.group(1) if match.group(1) is not None else match.group(2)
++        return raw if re.fullmatch(r'0|[1-9][0-9]*', raw) else None
++
+     def commonjs_object_members(self, code, begin, end):
+         """A complete static object interface, or no proven member interface."""
+-        from ubs_core.analyzers.taint_js import _chunks
++        from ubs_core.analyzers.taint_js import _chunks, _pairs, _signature_body
++        pairs = _pairs(code)
+         members = []
+         for left, right in _chunks(code, begin + 1, end - 1):
+             if not self.text[left:right].strip():
+                 continue
+             _, colon = next(_chunks(code, left, right, ':'))
+-            name = self.text[left:colon].strip()
+-            if re.fullmatch(_IDENTIFIER, name) is None or name == 'default':
++            name = self.commonjs_member_name(self.text[left:colon], colon == right)
++            method_value = False
++            if name is None:
++                # A synchronous data method is a callable value, not a call
++                # executed while constructing the export object. Keep its
++                # entire original span so the engine can select the existing
++                # lexical function scope and instantiate its body at calls.
++                method = re.match(r'\s*(' + _IDENTIFIER + r')\s*\(', code[left:right])
++                if method is None:
++                    return None
++                name = method.group(1)
++                closing = pairs.get(left + method.end() - 1)
++                body = _signature_body(code, pairs, closing) if closing is not None else None
++                finish = pairs.get(body) if body is not None else None
++                if (name in {'if', 'for', 'while', 'switch', 'catch', 'with', 'function'}
++                        or finish is None or finish >= right or code[finish + 1:right].strip()
++                        or re.search(r'\b(?:this|super|arguments)\b', code[left:finish + 1])):
++                    # Implicit invocation inputs need receiver/arguments-aware
++                    # dispatch. Never lose them and select a clean summary.
++                    return None
++                method_value = True
++            if name is None or name in {'default', '__proto__'}:
+                 # Spreads/computed keys may replace an earlier member. Do not
+                 # publish a partial clean interface or infer default interop.
++                # __proto__ initializer semantics are not ordinary own fields.
+                 return None
+-            value_start = colon + 1 if colon < right else left
++            value_start = left if method_value or colon == right else colon + 1
+             members.append((name, '@cjs.' + name, value_start, right))
+         return members
+ 
+@@ -391,11 +446,11 @@
+                 key = '@cjs.' + name
+                 exports[name] = (None, key)
+                 records.append((start, rhs, end, [(name, key, rhs, end)]))
+-            elif code[rhs:rhs + 1] == '{' and pairs.get(rhs) == end - 1:
++            elif (bounds := self.commonjs_object_bounds(code, pairs, rhs, end)) is not None:
+                 if records:
+                     unsupported = True  # old exports aliases may be detached
+                 kind = 'object'
+-                members = self.commonjs_object_members(code, rhs, end)
++                members = self.commonjs_object_members(code, *bounds)
+                 if members is None:
+                     unsupported = True
+                     members = []
+diff --git a/test-suite/quality/test_taint_ts_module_assignments.py b/test-suite/quality/test_taint_ts_module_assignments.py
+--- a/test-suite/quality/test_taint_ts_module_assignments.py
++++ b/test-suite/quality/test_taint_ts_module_assignments.py
+@@ -257,6 +257,22 @@
+              'res.send(value.clean(req.query.html));', None),
+             ('shared-object', 'export = {html:"safe"};',
+              'value.html=req.query.html; res.send(value.html);', ('app.cts', 'xss')),
++            ('literal-source', 'export = (({"read": () => req.query.html}));',
++             'res.send(value.read());', ('app.cts', 'xss')),
++            ('computed-source', 'export = {["read"]: () => req.query.html};',
++             'res.send(value.read());', ('app.cts', 'xss')),
++            ('literal-clean', 'export = ({"read": _x => "safe"});',
++             'res.send(value.read(req.query.html));', None),
++            ('literal-snapshot', 'export = {"html": req.query.html};',
++             'const raw=value.html; value.html="safe"; res.send(raw);', ('app.cts', 'xss')),
++            ('method-source', 'export = {read() { return req.query.html; }};',
++             'res.send(value.read());', ('app.cts', 'xss')),
++            ('method-sink', 'export = {send(x) { res.send(x); }};',
++             'value.send(req.query.html);', ('lib.cts', 'xss')),
++            ('method-clean', 'export = {clean(x) { return "safe"; }};',
++             'res.send(value.clean(req.query.html));', None),
++            ('method-write', 'export = {fill(box, x) { box.html=x; }};',
++             'const box={}; value.fill(box, req.query.html); res.send(box.html);', ('app.cts', 'xss')),
+         ]
+         for name, library, caller, expected in cases:
+             with self.subTest(case=name), tempfile.TemporaryDirectory(prefix='ubs-ts-assignment-e2e-') as tmp:
+@@ -403,6 +419,204 @@
+         def check(graph, modules):
+             self.assertIsNone(graph.exported(modules['lib.cts'], 'default'))
+         self.graph({'lib.cts': 'export = clean;'}, check)
++
++    def test_static_quoted_and_computed_export_keys(self):
++        for key in ('"read"', "'read'", '["read"]', "['read']"):
++            with self.subTest(key=key):
++                self.scan({'lib.cts': 'export = {' + key + ': () => req.query.html};',
++                           'app.cts': 'import api = require("./lib.cjs");\nres.send(api.read());'},
++                          [('app.cts', 2, 'javascript.taint.xss')])
++
++    def test_literal_export_fields_preserve_exact_projection(self):
++        self.scan({'lib.cts': 'export = {"html":req.query.html, ["other"]:"safe"};',
++                   'app.cts': 'import api = require("./lib.cjs");\n'
++                              'res.send(api.other);\nres.send(api.html);'},
++                  [('app.cts', 3, 'javascript.taint.xss')])
++
++    def test_parenthesized_export_object_preserves_callables(self):
++        for expression in ('({read: () => req.query.html})',
++                           '(( /* comment */ {read: () => req.query.html} ))'):
++            with self.subTest(expression=expression):
++                self.scan({'lib.cts': 'export = ' + expression + ';',
++                           'app.cts': 'import api = require("./lib.cjs");\nres.send(api.read());'},
++                          [('app.cts', 2, 'javascript.taint.xss')])
++
++    def test_commonjs_literal_interface_is_shared_with_typescript(self):
++        self.scan({'lib.cjs': 'module.exports = (({"read": () => req.query.html}));',
++                   'app.cjs': 'const {read: load} = require("./lib.cjs");\nres.send(load());'},
++                  [('app.cjs', 2, 'javascript.taint.xss')])
++
++    def test_commonjs_literal_field_overwrite_preserves_snapshot(self):
++        self.scan({'lib.cjs': 'module.exports = {"html": req.query.html};',
++                   'app.cts': 'import api = require("./lib.cjs");\nconst raw=api.html;\n'
++                              'api.html="safe";\nres.send(api.html);\nres.send(raw);'},
++                  [('app.cts', 5, 'javascript.taint.xss')])
++
++    def test_static_literal_export_keys_do_not_create_clean_guarantees(self):
++        self.scan({'lib.cts': 'export = {"read": x => x};',
++                   'app.cts': 'import api = require("./lib.cjs");\nres.send(api.read(req.query.html));'},
++                  [('app.cts', 2, 'javascript.taint.xss')])
++        self.scan({'lib.cts': 'export = {"read": x => "safe"};',
++                   'app.cts': 'import api = require("./lib.cjs");\nres.send(api.read(req.query.html));'}, [])
++
++    def test_duplicate_normalized_export_keys_use_last_value(self):
++        self.scan({'lib.cjs': 'module.exports = {read: () => req.query.html, "read": () => "safe"};',
++                   'app.cjs': 'const api=require("./lib.cjs");\nres.send(api.read());'}, [])
++        self.scan({'lib.cjs': 'module.exports = {"read": () => "safe", read: () => req.query.html};',
++                   'app.cjs': 'const api=require("./lib.cjs");\nres.send(api.read());'},
++                  [('app.cjs', 2, 'javascript.taint.xss')])
++
++    def test_dynamic_and_prototype_keys_never_form_a_partial_clean_interface(self):
++        for expression in ('({read: clean, [key]: external})',
++                           '({read: clean, __proto__: external})',
++                           '({read: clean, "__proto__": external})',
++                           '({read: clean, ...external})',
++                           '({read: clean, [makeKey()]: external})'):
++            with self.subTest(expression=expression):
++                self.graph({'lib.cts': 'function clean(x){return "safe";} export = ' + expression + ';'},
++                           lambda graph, modules: self.assertIsNone(graph.exported(modules['lib.cts'], '@require')))
++
++    def test_method_export_connects_returned_source(self):
++        self.scan({'lib.cts': 'export = {read() { return req.query.html; }};',
++                   'app.cts': 'import api = require("./lib.cjs");\nres.send(api.read());'},
++                  [('app.cts', 2, 'javascript.taint.xss')])
++
++    def test_method_export_connects_parameter_sink(self):
++        self.scan({'lib.cts': 'export = {send(value) { res.send(value); }};',
++                   'app.cts': 'import api = require("./lib.cjs");\napi.send(req.query.html);'},
++                  [('lib.cts', 1, 'javascript.taint.xss')])
++
++    def test_method_export_keeps_constant_return_clean(self):
++        self.scan({'lib.cts': 'export = {clean(value) { return "safe"; }};',
++                   'app.cts': 'import api = require("./lib.cjs");\nres.send(api.clean(req.query.html));'}, [])
++
++    def test_method_export_preserves_parameter_and_caller_isolation(self):
++        self.scan({'lib.cts': 'export = {identity(value) { return value; }};',
++                   'app.cts': 'import api = require("./lib.cjs");\n'
++                              'const raw=api.identity(req.query.html);\n'
++                              'const clean=api.identity("safe");\nres.send(clean);\nres.send(raw);'},
++                  [('app.cts', 5, 'javascript.taint.xss')])
++
++    def test_method_export_reads_captured_module_state(self):
++        self.scan({'lib.cts': 'let html="safe";\nexport = {read() { return html; }};\n'
++                             'html=req.query.html;',
++                   'app.cts': 'import api = require("./lib.cjs");\nres.send(api.read());'},
++                  [('app.cts', 2, 'javascript.taint.xss')])
++
++    def test_method_export_calls_helpers_and_preserves_domains(self):
++        self.scan({'lib.cts': 'function escape(x) { return DOMPurify.sanitize(x); }\n'
++                             'export = {read(value) { return escape(value); }};',
++                   'app.cts': 'import api = require("./lib.cjs");\n'
++                              'res.send(api.read(req.query.html));\neval(api.read(req.query.html));'},
++                  [('app.cts', 3, 'javascript.taint.eval')])
++
++    def test_commonjs_destructured_method_uses_its_body(self):
++        self.scan({'lib.cjs': 'module.exports = {read() { return req.query.html; }};',
++                   'app.cjs': 'const {read: load} = require("./lib.cjs");\nres.send(load());'},
++                  [('app.cjs', 2, 'javascript.taint.xss')])
++
++    def test_method_export_carries_default_and_return_type(self):
++        self.scan({'lib.cts': 'export = {read(value: string = req.query.html): string { return value; }};',
++                   'app.cts': 'import api = require("./lib.cjs");\n'
++                              'res.send(api.read("safe"));\nres.send(api.read());'},
++                  [('app.cts', 3, 'javascript.taint.xss')])
++
++    def test_method_export_keeps_original_multiline_sink_location(self):
++        findings = self.scan({'lib.cts': 'export = {\n  send(value) {\n    res.send(value);\n  }\n};',
++                              'app.cts': 'import api = require("./lib.cjs");\napi.send(req.query.html);'},
++                             [('lib.cts', 3, 'javascript.taint.xss')])
++        self.assertEqual(findings[0]['col'], 5)
++
++    def test_method_export_overwrite_does_not_keep_clean_summary(self):
++        self.scan({'lib.cts': 'export = {read(value) { return "safe"; }};',
++                   'app.cts': 'import api = require("./lib.cjs");\n'
++                              'api.read=external;\nres.send(api.read(req.query.html));'},
++                  [('app.cts', 3, 'javascript.taint.xss')])
++
++    def test_method_export_requires_complete_supported_definition(self):
++        for member in ('read() { return this.html; }', 'read() { return super.read(); }',
++                       'read() { return arguments[0]; }',
++                       'get read() { return "safe"; }', 'async read() { return "safe"; }',
++                       '*read() { return "safe"; }', '[key]() { return "safe"; }',
++                       'read() { return "safe"; } extra', 'read<T>() { return "safe"; }'):
++            with self.subTest(member=member):
++                self.graph({'lib.cts': 'export = {clean: value => "safe", ' + member + '};'},
++                           lambda graph, modules: self.assertIsNone(graph.exported(modules['lib.cts'], '@require')))
++
++    def test_method_export_duplicate_keys_keep_last_value(self):
++        self.scan({'lib.cjs': 'module.exports = {read() { return req.query.html; }, read: () => "safe"};',
++                   'app.cjs': 'const api=require("./lib.cjs");\nres.send(api.read());'}, [])
++        self.scan({'lib.cjs': 'module.exports = {read: () => "safe", read() { return req.query.html; }};',
++                   'app.cjs': 'const api=require("./lib.cjs");\nres.send(api.read());'},
++                  [('app.cjs', 2, 'javascript.taint.xss')])
++
++    def test_method_export_preserves_borrowed_object_writes(self):
++        self.scan({'lib.cts': 'export = {fill(box, x) { box.html=x; }};',
++                   'app.cts': 'import api = require("./lib.cjs");\nconst box={};\n'
++                              'api.fill(box, req.query.html);\nres.send(box.html);'},
++                  [('app.cts', 4, 'javascript.taint.xss')])
++
++    def test_method_export_returns_distinct_objects(self):
++        self.scan({'lib.cts': 'export = {make(x) { return {html:x}; }};',
++                   'app.cts': 'import api = require("./lib.cjs");\n'
++                              'const raw=api.make(req.query.html);\nconst clean=api.make("safe");\n'
++                              'res.send(clean.html);\nres.send(raw.html);'},
++                  [('app.cts', 5, 'javascript.taint.xss')])
++
++    def test_method_export_preserves_thrown_payload(self):
++        self.scan({'lib.cts': 'export = {read() { throw req.query.html; }};',
++                   'app.cts': 'import api = require("./lib.cjs");\n'
++                              'try { api.read(); } catch (error) { res.send(error); }'},
++                  [('app.cts', 2, 'javascript.taint.xss')])
++
++    @unittest.skipUnless(shutil.which('tsc') and shutil.which('node'), 'TypeScript compiler and Node required')
++    def test_literal_interfaces_match_compiler_and_node(self):
++        cases = [
++            ('export = ({"read": () => req.query.html});', 'res.send(api.read());', True),
++            ('export = ({["read"]: (_x: string) => "safe"});', 'res.send(api.read(req.query.html));', False),
++            ('export = ({"html": req.query.html, "clean":"safe"});', 'res.send(api.clean);', False),
++            ('export = (({html:req.query.html}));', 'res.send(api.html);', True),
++            ('export = {read() { return req.query.html; }};', 'res.send(api.read());', True),
++            ('export = {clean(_x: string) { return "safe"; }};',
++             'res.send(api.clean(req.query.html));', False),
++            ('export = {identity(x: string) { return x; }};',
++             'res.send(api.identity(req.query.html));', True),
++            ('let html="safe"; export = {read() { return html; }}; html=req.query.html;',
++             'res.send(api.read());', True),
++            ('export = {read(x: string = req.query.html): string { return x; }};',
++             'res.send(api.read());', True),
++            ('export = {send(x: string) { res.send(x); }};', 'api.send(req.query.html);', True),
++            ('export = {make(x: string) { return {html:x}; }};',
++             'res.send(api.make(req.query.html).html);', True),
++            ('export = {read() { throw req.query.html; }};',
++             'try { api.read(); } catch (error) { res.send(error); }', True),
++        ]
++        declaration = ('declare const req: {query: {html: string}};\n'
++                       'declare const res: {send(value: unknown): void};\n')
++        with tempfile.TemporaryDirectory(prefix='ubs-ts-literal-oracle-') as tmp:
++            root = Path(tmp)
++            paths, groups = [], []
++            for number, (library, caller, expected) in enumerate(cases):
++                group = self.write(root, {f'case{number}/lib.cts': declaration + library,
++                                         f'case{number}/app.cts': declaration +
++                                         'import api = require("./lib.cjs");\n' + caller})
++                paths.extend(group)
++                groups.append((group, expected))
++            result = subprocess.run(['tsc', '--module', 'nodenext', '--target', 'es2020',
++                                     '--outDir', str(root/'out'), *map(str, paths)],
++                                    capture_output=True, text=True, timeout=30)
++            self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
++            for number, (group, expected) in enumerate(groups):
++                with self.subTest(case=number):
++                    bootstrap = root/f'out/case{number}/observe.cjs'
++                    bootstrap.write_text('global.req={query:{html:"unsafe-token"}};\n'
++                                         'global.res={send(value){console.log(JSON.stringify(value));}};\n'
++                                         'require("./app.cjs");\n', encoding='utf-8')
++                    executed = subprocess.run(['node', str(bootstrap)], capture_output=True, text=True, timeout=10)
++                    self.assertEqual(executed.returncode, 0, executed.stderr)
++                    self.assertEqual(json.loads(executed.stdout) == 'unsafe-token', expected)
++                    findings = list(taint_js.run(RunContext(lang='javascript', files=group)))
++                    self.assertEqual([f['rule'] for f in findings], ['javascript.taint.xss'] if expected else [])
+ 
+     @unittest.skipUnless(shutil.which('tsc') and shutil.which('node'), 'TypeScript compiler and Node required')
+     def test_export_assignment_order_matches_independent_compiler_output(self):
